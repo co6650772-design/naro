@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naro 번역기</title>
+
+<style>
+body {
+    background: #0f172a;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+textarea {
+    width: 90%;
+    height: 120px;
+    font-size: 18px;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+button {
+    margin: 8px;
+    padding: 12px 18px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.main-btn {
+    background: #3b82f6;
+    color: white;
+}
+
+.copy-btn {
+    background: #10b981;
+    color: white;
+}
+
+#output {
+    margin-top: 20px;
+    font-size: 22px;
+    word-break: break-all;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔤 Naro 번역기</h1>
+
+<textarea id="input" placeholder="한국어 또는 영어 입력"></textarea><br>
+
+<button class="main-btn" onclick="toNaro()">➡️ Naro</button>
+<button class="main-btn" onclick="fromNaro()">⬅️ 해석</button>
+<button class="copy-btn" onclick="copyText()">📋 복사</button>
+
+<div id="output"></div>
+
+<script>
+const map = {
+'ㅏ':'𐔀','ㅑ':'𐔈𐔀','ㅓ':'𐔃','ㅕ':'𐔈𐔃',
+'ㅗ':'𐔊','ㅛ':'𐔈𐔊','ㅜ':'𐔄','ㅠ':'𐔈𐔄',
+'ㅡ':'𐔈','ㅣ':'𐔂','ㅐ':'𐔅','ㅔ':'𐔁',
+'ㅚ':'𐔆','ㅟ':'𐔇','ㅢ':'𐔇𐔈',
+
+'ㄱ':'𐔉','ㄲ':'𐔉𐔉','ㄴ':'𐔋','ㄷ':'𐔌','ㄸ':'𐔌𐔌',
+'ㄹ':'𐔎','ㅁ':'𐔏','ㅂ':'𐔐','ㅃ':'𐔐𐔐',
+'ㅅ':'𐔒','ㅆ':'𐔒𐔒','ㅇ':'𐔘',
+'ㅈ':'𐔕','ㅉ':'𐔕𐔕','ㅊ':'𐔖',
+'ㅋ':'𐔗','ㅌ':'𐔍','ㅍ':'𐔑','ㅎ':'𐔔'
+};
+
+const reverseMap = {};
+for (let k in map) reverseMap[map[k]] = k;
+
+function decompose(c) {
+    const code = c.charCodeAt(0) - 44032;
+    if (code < 0 || code > 11171) return [c];
+
+    const cho = Math.floor(code / 588);
+    const jung = Math.floor((code % 588) / 28);
+    const jong = code % 28;
+
+    const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+    const JUNG = ["ㅏ","ㅑ","ㅓ","ㅕ","ㅗ","ㅛ","ㅜ","ㅠ","ㅡ","ㅣ","ㅐ","ㅔ","ㅚ","ㅟ","ㅢ"];
+    const JONG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+
+    return [CHO[cho], JUNG[jung], JONG[jong]];
+}
+
+function toNaro() {
+    let input = document.getElementById("input").value;
+    let res = "";
+
+    for (let c of input) {
+        if (c >= '가' && c <= '힣') {
+            let parts = decompose(c);
+            parts.forEach(p => {
+                if (map[p]) res += map[p];
+            });
+        } else {
+            res += c;
+        }
+    }
+
+    document.getElementById("output").innerText = res;
+}
+
+function fromNaro() {
+    let input = document.getElementById("input").value;
+    let res = "";
+
+    for (let c of input) {
+        res += reverseMap[c] || c;
+    }
+
+    document.getElementById("output").innerText = res;
+}
+
+function copyText() {
+    const text = document.getElementById("output").innerText;
+    navigator.clipboard.writeText(text);
+    alert("복사 완료!");
+}
+</script>
+
+</body>
+</html>
